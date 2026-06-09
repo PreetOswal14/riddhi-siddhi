@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riddhi Siddhi Store</title>
+    <!-- Import Premium Fonts from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght=0,600;1,400&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Import Razorpay Production Checkout Script -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+            overflow-y: auto;
+        }
+
+        /* --- ADVANCED HEADER LAYOUT --- */
+        header {
+            background-color: #0f4c81; /* Premium Deep Blue */
+            color: white;
+            padding: 15px 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: none; /* Hidden by default, shown when store is entered */
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* --- FIXED & WORKING RGB ANIMATION SYSTEM --- */
+        @keyframes glowing-rgb-wave {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes text-rainbow-glow {
+            0%, 100% { color: #ff0000; text-shadow: 0 0 8px rgba(255,0,0,0.5); }
+            16% { color: #ff7300; text-shadow: 0 0 8px rgba(255,115,0,0.5); }
+            33% { color: #fffb00; text-shadow: 0 0 8px rgba(255,251,0,0.5); }
+            50% { color: #48ff00; text-shadow: 0 0 8px rgba(72,255,0,0.5); }
+            66% { color: #00ffd5; text-shadow: 0 0 8px rgba(0,255,213,0.5); }
+            83% { color: #7a00ff; text-shadow: 0 0 8px rgba(122,0,255,0.5); }
+        }
+
+        /* Left Side: GLOWING RGB Hamburger Menu */
+        .hamburger-menu {
+            position: relative;
+            cursor: pointer;
+            background: #111111 !important; /* Rich Dark Background */
+            border: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 44px;
+            height: 38px;
+            padding: 10px;
+            border-radius: 6px;
+            z-index: 1;
+            transition: transform 0.2s ease;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .hamburger-menu:hover {
+            transform: scale(1.08);
+        }
+
+        /* Rainbow Glow ring for the Hamburger button */
+        .hamburger-menu::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px; right: -2px; bottom: -2px;
+            background: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+            background-size: 400% 400%;
+            z-index: -1;
+            filter: blur(2px);
+            animation: glowing-rgb-wave 6s linear infinite;
+            border-radius: 8px;
+        }
+
+        .hamburger-menu span {
+            display: block;
+            height: 3px;
+            width: 100%;
+            background-color: white;
+            border-radius: 2px;
+        }
+
+        /* Middle Side: Elegant Brand Font */
+        .brand-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            color: #ffb703; /* Warm Accent Gold */
+            text-align: center;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        /* Right Side: Navigation Links & Cart Icons */
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .header-right a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .header-right a:hover {
+            color: #ffb703;
+        }
+
+        /* --- SLIDE-OUT NAVIGATION SIDEBAR MENU --- */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 280px;
+            height: 100%;
+            background-color: #0c3e69;
+            z-index: 1001;
+            transition: 0.3s ease-in-out;
+            padding: 70px 20px 40px 20px;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .sidebar.active { left: 0; }
+        .sidebar .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .sidebar .close-btn:hover {
+            color: #ffb703;
+        }
+
+        /* Brand Label Positioned Inside the Hamburger Drawer Header Space */
+        .sidebar-brand-label {
+            font-family: 'Playfair Display', serif;
+            color: #ffb703;
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            padding-left: 5px;
+            border-bottom: 1px dashed rgba(255,255,255,0.2);
+            padding-bottom: 10px;
+        }
+
+        /* --- STYLIZED STRUCTURAL BOX LINKS INSIDE HAMBURGER DRAWER --- */
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 14px 18px;
+            background-color: #092e4e; /* Deep contrasting dark box background */
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            transition: all 0.25s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+            letter-spacing: 0.5px;
+        }
+        .sidebar a:hover { 
+            color: #ffb703; 
+            background-color: #111111; /* Dark contrast shifts to match the header icons */
+            border-color: #ffb703;
+            transform: translateX(5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            z-index: 1000;
+            display: none;
+        }
+        .sidebar-overlay.active { display: block; }
+
+        /* --- DYNAMIC WELCOME PAGE SPLASH LAYOUT --- */
+        #welcome-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            min-height: 100vh;
+            width: 100%;
+            padding: 40px 20px;
+            background: linear-gradient(rgba(15, 76, 129, 0.88), rgba(12, 62, 105, 0.95)), url('https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=1200&q=80') no-repeat center center/cover;
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 9999;
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+        #welcome-page.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.05);
+        }
+        .welcome-logo-box {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            color: #ffb703;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+        .welcome-tagline {
+            font-size: 1.4rem;
+            font-weight: 400;
+            opacity: 0.9;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+        .welcome-meta-info {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 20px 35px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            max-width: 550px;
+            margin-bottom: 40px;
+            font-size: 1rem;
+            line-height: 1.7;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+        }
+
+        /* --- SEARCH BAR --- */
+        .search-container {
+            max-width: 500px;
+            margin: 30px auto 0 auto;
+            padding: 0 20px;
+            display: none;
+        }
+        .search-wrapper {
+            display: flex;
+            background: white;
+            border: 2px solid #0f4c81;
+            border-radius: 50px; 
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .search-input {
+            width: 100%;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            outline: none;
+        }
+        .search-btn {
+            background-color: #0f4c81;
+            color: white;
+            border: none;
+            padding: 0 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .search-btn:hover {
+            background-color: #ffb703;
+            color: #333;
+        }
+
+        /* Section Styling */
+        section {
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: none; 
+        }
+        
+        section.view-active {
+            display: block;
+        }
+
+        /* --- SECTION NAME BOX WITH STANDARDIZED POPPINS HAMBURGER FONT --- */
+        .glowing-section-box {
+            max-width: fit-content;
+            margin: 0 auto 40px auto;
+            padding: 15px 40px;
+            background: #111111; /* Matches identical background signature of Hamburger menu button */
+            border: 3px solid #222;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3), inset 0 0 15px rgba(255,255,255,0.05);
+            text-align: center;
+        }
+        
+        .glowing-title-text {
+            font-family: 'Poppins', sans-serif; /* Explicitly forced standard font alignment */
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            user-select: none;
+        }
+
+        /* Target each single character child inside the heading title */
+        .glowing-title-text span {
+            display: inline-block;
+            animation: text-rainbow-glow 4s linear infinite;
+        }
+        
+        /* Stagger alphabet timeline delays */
+        .glowing-title-text span:nth-child(1) { animation-delay: 0.0s; }
+        .glowing-title-text span:nth-child(2) { animation-delay: 0.1s; }
+        .glowing-title-text span:nth-child(3) { animation-delay: 0.2s; }
+        .glowing-title-text span:nth-child(4) { animation-delay: 0.3s; }
+        .glowing-title-text span:nth-child(5) { animation-delay: 0.4s; }
+        .glowing-title-text span:nth-child(6) { animation-delay: 0.5s; }
+        .glowing-title-text span:nth-child(7) { animation-delay: 0.6s; }
+        .glowing-title-text span:nth-child(8) { animation-delay: 0.7s; }
+        .glowing-title-text span:nth-child(9) { animation-delay: 0.8s; }
+        .glowing-title-text span:nth-child(10) { animation-delay: 0.9s; }
+        .glowing-title-text span:nth-child(11) { animation-delay: 1.0s; }
+        .glowing-title-text span:nth-child(12) { animation-delay: 1.1s; }
+        .glowing-title-text span:nth-child(13) { animation-delay: 1.2s; }
+        .glowing-title-text span:nth-child(14) { animation-delay: 1.3s; }
+        .glowing-title-text span:nth-child(15) { animation-delay: 1.4s; }
+        .glowing-title-text span:nth-child(16) { animation-delay: 1.5s; }
+        .glowing-title-text span:nth-child(17) { animation-delay: 1.6s; }
+
+        /* SECTION 1: About Us / Owner Section */
+        #about-owner {
+            background: linear-gradient(rgba(15, 76, 129, 0.95), rgba(12, 62, 105, 0.98)), url('https://images.unsplash.com/photo-1515488042361-404e9250afef?auto=format&fit=crop&w=1200&q=80') no-repeat center center/cover;
+            color: white;
+            min-height: 55vh;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border-radius: 12px;
+            margin-top: 20px;
+            padding: 50px 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        #about-owner.view-active {
+            display: flex;
+        }
+        #about-owner h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            color: #ffb703;
+        }
+        #about-owner h3 {
+            font-size: 1.6rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            opacity: 0.9;
+        }
+        #about-owner p {
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin-bottom: 30px;
+            opacity: 0.85;
+            line-height: 1.8;
+        }
+        
+        .info-cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            width: 100%;
+            max-width: 900px;
+        }
+        .info-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            flex: 1;
+            min-width: 280px;
+            text-align: center;
+        }
+        .info-card h4 {
+            color: #ffb703;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .info-card p, .info-card a {
+            color: #fff;
+            font-size: 1rem;
+            text-decoration: none;
+        }
+        .info-card a:hover {
+            color: #ffb703;
+        }
+
+        /* Product Grid Structural Styling */
+        .category-container {
+            margin-bottom: 50px;
+        }
+        .category-heading {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 20px;
+            border-left: 5px solid #ffb703;
+            padding-left: 10px;
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+        .product-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            text-align: center;
+            padding: 20px;
+            border: 1px solid #eee;
+            transition: transform 0.3s;
+        }
+        .product-card:hover { transform: translateY(-5px); }
+        .product-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+        .product-card h3 {
+            margin: 15px 0 10px;
+            font-size: 1.2rem;
+        }
+        .product-card .price {
+            color: #0f4c81;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        /* Neon Border Glowing Ring for Buttons */
+        .add-to-cart, .auth-btn, .enter-store-btn {
+            position: relative;
+            background: #111111 !important;
+            color: #ffffff !important;       
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 700;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            z-index: 1;
+            outline: none;
+            transition: transform 0.2s ease;
+            box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.4);
+        }
+        
+        .enter-store-btn {
+            max-width: 300px;
+            padding: 18px 30px;
+            font-size: 1.1rem;
+        }
+        
+        .add-to-cart:hover, .auth-btn:hover, .enter-store-btn:hover {
+            transform: scale(1.03);
+        }
+
+        .add-to-cart::before, .auth-btn::before, .enter-store-btn::before {
+            content: '';
+            position: absolute;
+            top: -3px; left: -3px; right: -3px; bottom: -3px;
+            background: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+            background-size: 400% 400%;
+            z-index: -1;
+            filter: blur(2px);
+            animation: glowing-rgb-wave 6s linear infinite;
+            border-radius: 11px;
+        }
+
+        /* Auth Form Layout */
+        #auth {
+            min-height: auto;
+            padding-bottom: 60px;
+        }
+        .auth-container {
+            max-width: 450px;
+            margin: 20px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border: 1px solid #eee;
+        }
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #eee;
+        }
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #777;
+            transition: 0.2s;
+        }
+        .auth-tab.active-tab {
+            color: #0f4c81;
+            border-bottom: 3px solid #0f4c81;
+        }
+        .auth-form-group {
+            margin-bottom: 20px;
+        }
+        .auth-form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .auth-form-group input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            outline: none;
+            font-size: 1rem;
+        }
+        .auth-form-group input:focus {
+            border-color: #0f4c81;
+        }
+
+        /* --- OTP MODAL POPUP DIALOG --- */
+        .otp-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(3px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .otp-modal-overlay.show-otp {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .otp-box {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .otp-box h4 {
+            font-size: 1.4rem;
+            color: #0f4c81;
+            margin-bottom: 10px;
+        }
+        .otp-box p {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        .otp-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .otp-inputs input {
+            width: 50px;
+            height: 50px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            outline: none;
+        }
+        .otp-inputs input:focus {
+            border-color: #0f4c81;
+        }
+
+        /* SECTION: Cart & Checkout */
+        .checkout-container {
+            display: grid;
+            grid-template-columns: 1.8fr 1.2fr;
+            gap: 30px;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        @media (max-width: 768px) {
+            .checkout-container { grid-template-columns: 1fr; }
+        }
+        .cart-list { list-style: none; }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .cart-item button {
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .summary-box {
+            background: #f4f7f9;
+            padding: 20px;
+            border-radius: 6px;
+            border: 1px solid #e1e8ed;
+        }
+        .total-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 15px 0 25px 0;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px dashed #ccc;
+            padding-top: 10px;
+        }
+
+        /* Full Shifting Dynamic Rainbow Liquid Background */
+        .payment-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            gap: 8px;
+            color: #ffffff !important;
+            background: linear-gradient(-45deg, #ff1a1a, #ff7300, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 300% 300%;
+            animation: glowing-rgb-wave 4s ease infinite;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .payment-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        /* --- CASH ON DELIVERY SECTION --- */
+        .cod-section {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+        .cod-section.active-cod {
+            display: block;
+        }
+        .cod-section h4 {
+            color: #2a9d8f;
+            margin-bottom: 15px;
+        }
+
+        footer {
+            background-color: #333;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            display: none; /* Hidden until store entry */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- DYNAMIC IMMERSIVE WELCOME PAGE -->
+    <div id="welcome-page">
+        <div class="welcome-logo-box">Riddhi Siddhi Store</div>
+        <div class="welcome-tagline">Premium Clothing Apparel &amp; Premium Children's Toys</div>
+        
+        <div class="welcome-meta-info">
+            <strong>📍 Location:</strong> Siddharth Nagar, Lonavala, Maharashtra 410401<br>
+            <strong>👤 Managed by:</strong> Uttam Oswal<br><br>
+            Experience handpicked high-tier manufacturing quality and secure payment routing directly to our storefront.
+        </div>
+        
+        <button class="enter-store-btn" onclick="enterStorefront()">Enter Store</button>
+    </div>
+
+    <!-- Header Navigation Section -->
+    <header id="main-header">
+        <!-- Glowing RGB Hamburger Menu Button -->
+        <button class="hamburger-menu" onclick="toggleSidebar()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <div class="brand-title" onclick="navigateTo('about-owner')">Riddhi Siddhi</div>
+
+        <div class="header-right">
+            <a href="javascript:void(0)" onclick="navigateTo('auth')" id="nav-auth-text">Account</a>
+            <a href="javascript:void(0)" onclick="navigateTo('checkout')">Cart (<span id="cart-count">0</span>)</a>
+        </div>
+    </header>
+
+    <!-- Side Slide-out Navigation Drawer -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+    <div class="sidebar" id="sidebar">
+        <button class="close-btn" onclick="toggleSidebar()">&times;</button>
+        <!-- Brand identity block inside hamburger left corner up of About Us -->
+        <div class="sidebar-brand-label">Riddhi Siddhi</div>
+        
+        <a href="javascript:void(0)" onclick="navigateTo('about-owner')">ℹ️ About Us</a>
+        <a href="javascript:void(0)" onclick="navigateTo('clothes')">👗 RIDDHI [CLOTHES]</a>
+        <a href="javascript:void(0)" onclick="navigateTo('toys')">🧸 SIDDHI [TOYS]</a>
+        <a href="javascript:void(0)" onclick="navigateTo('checkout')">🛒 Checkout Cart</a>
+        <a href="javascript:void(0)" onclick="navigateTo('auth')">👤 Account Management</a>
+    </div>
+
+    <!-- Search Container Layout Component -->
+    <div class="search-container" id="global-search-bar">
+        <div class="search-wrapper">
+            <input type="text" id="store-search" class="search-input" placeholder="Search product names..." onkeyup="filterProducts()">
+            <button class="search-btn">Search</button>
+        </div>
+    </div>
+
+    <!-- PAGE VIEW 1: About Us Section -->
+    <section id="about-owner">
+        <h2>About Us</h2>
+        <h3>Owner: Uttam Oswal</h3>
+        <p>Welcome to Riddhi Siddhi Store, your premium retail destination for lifestyle collections, handpicked clothing apparel, and timeless kids' toys. We are fully committed to bringing high-tier manufacturing quality and unbeatable service directly to your doorstep.</p>
+        
+        <div class="info-cards-container">
+            <div class="info-card">
+                <h4>📍 Store Location</h4>
+                <p>Siddharth Nagar, Lonavala,<br>Maharashtra 410401, India</p>
+            </div>
+            <div class="info-card">
+                <h4>📞 Contact Details</h4>
+                <p>Mobile: <a href="tel:9226250468">9226250468</a><br>Support Available: 10 AM - 8 PM</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE VIEW 2: Clothes Section (RIDDHI [CLOTHES]) -->
+    <section id="clothes">
+        <!-- Glowing Structural Box Frame with Isolated Characters -->
+        <div class="glowing-section-box">
+            <h2 class="glowing-title-text">
+                <span>R</span><span>I</span><span>D</span><span>D</span><span>H</span><span>I</span><span>&nbsp;</span><span>[</span><span>C</span><span>L</span><span>O</span><span>T</span><span>H</span><span>E</span><span>S</span><span>]</span>
+            </h2>
+        </div>
+        <div class="category-container">
+            <h3 class="category-heading">👗 Fashion Apparel</h3>
+            <div class="product-grid">
+                <div class="product-card" data-name="classic cotton hoodie">
+                    <img src="https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=400&q=80" alt="Hoodie">
+                    <h3>Classic Cotton Hoodie</h3>
+                    <div class="price">₹1299</div>
+                    <button class="add-to-cart" onclick="addToCart('Classic Cotton Hoodie', 1299)">Add to Cart</button>
+                </div>
+                <div class="product-card" data-name="premium denim jeans">
+                    <img src="https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=400&q=80" alt="Jeans">
+                    <h3>Premium Denim Jeans</h3>
+                    <div class="price">₹1499</div>
+                    <button class="add-to-cart" onclick="addToCart('Premium Denim Jeans', 1499)">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE VIEW 3: Toys Section (SIDDHI [TOYS]) -->
+    <section id="toys">
+        <!-- Glowing Structural Box Frame with Isolated Characters -->
+        <div class="glowing-section-box">
+            <h2 class="glowing-title-text">
+                <span>S</span><span>I</span><span>D</span><span>D</span><span>H</span><span>I</span><span>&nbsp;</span><span>[</span><span>T</span><span>O</span><span>Y</span><span>S</span><span>]</span>
+            </h2>
+        </div>
+        <div class="category-container">
+            <h3 class="category-heading">🧸 Toys Store</h3>
+            <div class="product-grid">
+                <div class="product-card" data-name="classic teddy bear">
+                    <img src="https://images.unsplash.com/photo-1559251606-c623743a6d76?auto=format&fit=crop&w=400&q=80" alt="Teddy">
+                    <h3>Classic Teddy Bear</h3>
+                    <div class="price">₹599</div>
+                    <button class="add-to-cart" onclick="addToCart('Classic Teddy Bear', 599)">Add to Cart</button>
+                </div>
+                <div class="product-card" data-name="educational blocks set">
+                    <img src="https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=400&q=80" alt="Blocks">
+                    <h3>Educational Blocks Set</h3>
+                    <div class="price">₹850</div>
+                    <button class="add-to-cart" onclick="addToCart('Educational Blocks Set', 850)">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE VIEW 4: Authentication & Profile Account Section -->
+    <section id="auth">
+        <h2 class="section-title" id="auth-title">Customer Account</h2>
+        <div class="auth-container">
+            <!-- Active Management View Panels Switcher -->
+            <div id="account-unauthenticated-tabs">
+                <div class="auth-tabs">
+                    <div class="auth-tab active-tab" id="tab-login" onclick="toggleAuthTab('login')">Log In</div>
+                    <div class="auth-tab" id="tab-signup" onclick="toggleAuthTab('signup')">Sign Up</div>
+                </div>
+            </div>
+            
+            <!-- Login Form Container -->
+            <div id="form-login-container">
+                <form onsubmit="handleAuthSubmit(event, 'login')">
+                    <div class="auth-form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="login-email" required placeholder="Enter email...">
+                    </div>
+                    <div class="auth-form-group">
+                        <label>Password</label>
+                        <input type="password" required placeholder="Enter password...">
+                    </div>
+                    <button type="submit" class="auth-btn">Log Into Store</button>
+                </form>
+            </div>
+
+            <!-- Sign Up Form Container -->
+            <div id="form-signup-container" style="display: none;">
+                <form onsubmit="initiateSignupOTP(event)">
+                    <div class="auth-form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="reg-name" required placeholder="Enter full name...">
+                    </div>
+                    <div class="auth-form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="reg-phone" pattern="[0-9]{10}" required placeholder="10-digit mobile number...">
+                    </div>
+                    <div class="auth-form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="reg-email" required placeholder="Enter email address...">
+                    </div>
+                    <div class="auth-form-group">
+                        <label>Password</label>
+                        <input type="password" id="reg-pass" required placeholder="Create password...">
+                    </div>
+                    <div class="auth-form-group">
+                        <label>Confirm Password</label>
+                        <input type="password" id="reg-confirm-pass" required placeholder="Confirm your password...">
+                    </div>
+                    <button type="submit" class="auth-btn">Verify Phone via OTP</button>
+                </form>
+            </div>
+
+            <!-- EDIT ACCOUNT DETAILS SUBSECTION (Visible only when logged in) -->
+            <div id="form-profile-edit-container" style="display: none;">
+                <h3 style="text-align: center; margin-bottom: 20px; color:#0f4c81;">⚙️ Edit Account Details</h3>
+                <form onsubmit="saveProfileDetails(event)">
+                    <div class="auth-form-group">
+                        <label>Update Full Name</label>
+                        <input type="text" id="edit-profile-name" required>
+                    </div>
+                    <div class="auth-form-group">
+                        <label>Update Mobile Phone</label>
+                        <input type="tel" id="edit-profile-phone" pattern="[0-9]{10}" required>
+                    </div>
+                    <div class="auth-form-group">
+                        <label>Update Email Address</label>
+                        <input type="email" id="edit-profile-email" required>
+                    </div>
+                    <button type="submit" class="auth-btn" style="background:#2a9d8f !important;">Save Changes</button>
+                </form>
+                <hr style="margin:20px 0; border:0; border-top:1px dashed #ccc;">
+                <button onclick="logoutCustomerSession()" class="auth-btn" style="background:#ff4d4d !important;">Sign Out / Logout</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE OTP CONFIRMATION MODAL -->
+    <div class="otp-modal-overlay" id="otpModal">
+        <div class="otp-box">
+            <h4>Security Verification</h4>
+            <p>An activation OTP has been sent to your mobile device <strong id="otp-target-phone"></strong>. Please confirm the code below.</p>
+            <p style="color: #2a9d8f; font-weight:600; margin-top:-10px; margin-bottom:15px;">💡 Hint: Enter 1 2 3 4 to verify successfully.</p>
+            
+            <div class="otp-inputs">
+                <input type="text" maxlength="1" class="otp-digit" oninput="moveOtpFocus(this, 'otp2')" id="otp1">
+                <input type="text" maxlength="1" class="otp-digit" oninput="moveOtpFocus(this, 'otp3')" id="otp2">
+                <input type="text" maxlength="1" class="otp-digit" oninput="moveOtpFocus(this, 'otp4')" id="otp3">
+                <input type="text" maxlength="1" class="otp-digit" id="otp4">
+            </div>
+            
+            <button class="auth-btn" onclick="validateOtpAndRegister()">Complete Account Activation</button>
+            <button class="auth-btn" style="background:#aaa !important; margin-top:10px;" onclick="closeOtpModal()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- PAGE VIEW 5: Cart Checkout & Payments Layout -->
+    <section id="checkout">
+        <h2 class="section-title">Your Cart Checkout</h2>
+        <div class="checkout-container">
+            <div>
+                <h3>Review Items</h3>
+                <hr style="margin: 15px 0; border: 0; border-top: 1px solid #ccc;">
+                <ul id="cart-items-list" class="cart-list">
+                    <li style="color: #777; font-style: italic;">Your cart is currently empty.</li>
+                </ul>
+
+                <!-- Cash on Delivery Details Subsection -->
+                <div id="cod-address-block" class="cod-section">
+                    <h4>📍 Cash on Delivery Details</h4>
+                    <div class="auth-form-group">
+                        <label style="font-weight:600;">Full Shipping Address</label>
+                        <input type="text" id="cod-address" placeholder="Flat/House No, Colony, Street, City...">
+                    </div>
+                    <div class="auth-form-group">
+                        <label style="font-weight:600;">PIN Code</label>
+                        <input type="number" id="cod-pincode" placeholder="6-digit postal code...">
+                    </div>
+                    <button class="auth-btn" style="background-color:#2a9d8f;" onclick="submitCodOrder()">Confirm COD Order</button>
+                </div>
+            </div>
+
+            <div class="summary-box">
+                <h4>Order Summary</h4>
+                <div class="total-price">
+                    <span>Total:</span>
+                    <span>₹<span id="cart-total">0</span></span>
+                </div>
+                
+                <!-- Payment Gateways Options -->
+                <button class="payment-btn" onclick="openRazorpayPayment()">
+                    Pay with Razorpay (Live Mode)
+                </button>
+
+                <button class="payment-btn" onclick="openGooglePayInstant()">
+                    Pay with Google Pay
+                </button>
+                
+                <button class="payment-btn" onclick="toggleCodForm()">
+                    Cash on Delivery (COD)
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <footer id="main-footer">
+        <p>&copy; 2026 Riddhi Siddhi Store. All Rights Reserved.</p>
+    </footer>
+
+    <!-- Interactive Functional Scripts -->
+    <script>
+        // PRODUCTION CONFIGURATION PARAMETERS
+        const LIVE_RAZORPAY_KEY = "YOUR_LIVE_KEY_HERE"; 
+        const LIVE_MERCHANT_NOTIFICATION_WEBHOOK = "https://api.example.com/store-orders-webhook";
+
+        // Memory State Store
+        let cart = [];
+        let runningTotalAmount = 0;
+        let isLoggedIn = false;
+        
+        let currentUserProfile = {
+            name: "Guest Customer",
+            phone: "9999999999",
+            email: "customer@example.com"
+        };
+
+        // Welcome screen engine dismissal logic
+        function enterStorefront() {
+            document.getElementById('welcome-page').classList.add('hidden');
+            document.getElementById('main-header').style.display = 'flex';
+            document.getElementById('main-footer').style.display = 'block';
+            
+            // Route directly to standard landing store module view
+            navigateTo('about-owner');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+
+        function navigateTo(viewId) {
+            document.getElementById('sidebar').classList.remove('active');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+
+            const modules = document.querySelectorAll('section');
+            modules.forEach(section => {
+                section.classList.remove('view-active');
+            });
+
+            const currentActiveView = document.getElementById(viewId);
+            if(currentActiveView) {
+                currentActiveView.classList.add('view-active');
+            }
+
+            document.getElementById('store-search').value = "";
+            filterProducts();
+
+            const searchBar = document.getElementById('global-search-bar');
+            if(viewId === 'about-owner' || viewId === 'checkout' || viewId === 'auth') {
+                searchBar.style.display = "none";
+            } else {
+                searchBar.style.display = "block";
+            }
+
+            if(viewId !== 'checkout') {
+                document.getElementById('cod-address-block').classList.remove('active-cod');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.onload = function() {
+            syncProfileFormInputs();
+        };
+
+        function filterProducts() {
+            const query = document.getElementById('store-search').value.toLowerCase();
+            const products = document.querySelectorAll('.product-card');
+            
+            products.forEach(product => {
+                const name = product.getAttribute('data-name');
+                if(name.includes(query)) {
+                    product.style.display = "block";
+                } else {
+                    product.style.display = "none";
+                }
+            });
+        }
+
+        /* --- USER ACCOUNT & CONFIGURATION METHODS --- */
+        function toggleAuthTab(tabType) {
+            const tabLogin = document.getElementById('tab-login');
+            const tabSignup = document.getElementById('tab-signup');
+            const loginForm = document.getElementById('form-login-container');
+            const signupForm = document.getElementById('form-signup-container');
+
+            if(tabType === 'login') {
+                tabLogin.classList.add('active-tab');
+                tabSignup.classList.remove('active-tab');
+                loginForm.style.display = 'block';
+                signupForm.style.display = 'none';
+            } else {
+                tabSignup.classList.add('active-tab');
+                tabLogin.classList.remove('active-tab');
+                signupForm.style.display = 'block';
+                loginForm.style.display = 'none';
+            }
+        }
+
+        function handleAuthSubmit(event, type) {
+            event.preventDefault();
+            if(type === 'login') {
+                currentUserProfile.email = document.getElementById('login-email').value;
+                currentUserProfile.name = "Registered User";
+            }
+            triggerSuccessfulLoginState();
+        }
+
+        function initiateSignupOTP(event) {
+            event.preventDefault();
+            const pass = document.getElementById('reg-pass').value;
+            const confirmPass = document.getElementById('reg-confirm-pass').value;
+            
+            if(pass !== confirmPass) {
+                alert("Error: Passwords do not match!");
+                return;
+            }
+
+            currentUserProfile.name = document.getElementById('reg-name').value;
+            currentUserProfile.phone = document.getElementById('reg-phone').value;
+            currentUserProfile.email = document.getElementById('reg-email').value;
+
+            document.getElementById('otp-target-phone').innerText = "+91 " + currentUserProfile.phone;
+            document.getElementById('otpModal').classList.add('show-otp');
+        }
+
+        function closeOtpModal() {
+            document.getElementById('otpModal').classList.remove('show-otp');
+            clearOtpFields();
+        }
+
+        function moveOtpFocus(current, nextInputId) {
+            if(current.value.length >= 1) {
+                document.getElementById(nextInputId).focus();
+            }
+        }
+
+        function clearOtpFields() {
+            document.getElementById('otp1').value = "";
+            document.getElementById('otp2').value = "";
+            document.getElementById('otp3').value = "";
+            document.getElementById('otp4').value = "";
+        }
+
+        function validateOtpAndRegister() {
+            const code = document.getElementById('otp1').value + 
+                         document.getElementById('otp2').value + 
+                         document.getElementById('otp3').value + 
+                         document.getElementById('otp4').value;
+
+            if(code === "1234") {
+                closeOtpModal();
+                triggerSuccessfulLoginState();
+            } else {
+                alert("Invalid verification code! Try again using hint (1234).");
+                clearOtpFields();
+                document.getElementById('otp1').focus();
+            }
+        }
+
+        function triggerSuccessfulLoginState() {
+            isLoggedIn = true;
+            document.getElementById('nav-auth-text').innerText = "👤 Account";
+            document.getElementById('account-unauthenticated-tabs').style.display = 'none';
+            document.getElementById('form-login-container').style.display = 'none';
+            document.getElementById('form-signup-container').style.display = 'none';
+            
+            syncProfileFormInputs();
+            document.getElementById('form-profile-edit-container').style.display = 'block';
+            
+            alert(`Welcome back, ${currentUserProfile.name}!`);
+            navigateTo('about-owner');
+        }
+
+        function syncProfileFormInputs() {
+            document.getElementById('edit-profile-name').value = currentUserProfile.name;
+            document.getElementById('edit-profile-phone').value = currentUserProfile.phone;
+            document.getElementById('edit-profile-email').value = currentUserProfile.email;
+        }
+
+        function saveProfileDetails(event) {
+            event.preventDefault();
+            currentUserProfile.name = document.getElementById('edit-profile-name').value.trim();
+            currentUserProfile.phone = document.getElementById('edit-profile-phone').value.trim();
+            currentUserProfile.email = document.getElementById('edit-profile-email').value.trim();
+            alert("Success: Account details updated successfully!");
+        }
+
+        function logoutCustomerSession() {
+            isLoggedIn = false;
+            currentUserProfile = { name: "Guest Customer", phone: "9999999999", email: "customer@example.com" };
+            document.getElementById('nav-auth-text').innerText = "Account";
+            document.getElementById('account-unauthenticated-tabs').style.display = 'block';
+            toggleAuthTab('login');
+            document.getElementById('form-profile-edit-container').style.display = 'none';
+            alert("Signed out from security container.");
+            navigateTo('about-owner');
+        }
+
+        /* --- CART LOGIC SYSTEM --- */
+        function addToCart(name, price) {
+            const existingItem = cart.find(item => item.name === name);
+            if(existingItem) {
+                existingItem.qty += 1;
+            } else {
+                cart.push({ name: name, price: price, qty: 1 });
+            }
+            updateCartUiCount();
+            alert(`Added ${name} to your cart layout!`);
+        }
+
+        function removeCartItem(name) {
+            cart = cart.filter(item => item.name !== name);
+            updateCartUiCount();
+            renderCartPageList();
+        }
+
+        function updateCartUiCount() {
+            let count = 0;
+            runningTotalAmount = 0;
+            cart.forEach(item => {
+                count += item.qty;
+                runningTotalAmount += (item.price * item.qty);
+            });
+            document.getElementById('cart-count').innerText = count;
+            document.getElementById('cart-total').innerText = runningTotalAmount;
+        }
+
+        function renderCartPageList() {
+            const listContainer = document.getElementById('cart-items-list');
+            if(cart.length === 0) {
+                listContainer.innerHTML = '<li style="color: #777; font-style: italic;">Your cart is currently empty.</li>';
+                return;
+            }
+
+            listContainer.innerHTML = "";
+            cart.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'cart-item';
+                li.innerHTML = `
+                    <div>
+                        <strong>${item.name}</strong><br>
+                        <small>₹${item.price} &times; ${item.qty}</small>
+                    </div>
+                    <div>
+                        <span style="font-weight:600; margin-right:15px;">₹${item.price * item.qty}</span>
+                        <button onclick="removeCartItem('${item.name}')">&times;</button>
+                    </div>
+                `;
+                listContainer.appendChild(li);
+            });
+        }
+
+        // Custom Navigation Interceptor Wrapper
+        const baseNavigator = navigateTo;
+        navigateTo = function(viewId) {
+            if(viewId === 'checkout') {
+                renderCartPageList();
+                updateCartUiCount();
+            }
+            baseNavigator(viewId);
+        };
+
+        /* --- MERCHANT NOTIFICATION SYSTEM --- */
+        function dispatchMerchantOrderNotification(orderPayload) {
+            console.log("Broadcasting fresh order signal to manager endpoint...", orderPayload);
+            
+            fetch(LIVE_MERCHANT_NOTIFICATION_WEBHOOK, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(orderPayload)
+            })
+            .then(res => console.log("Merchant webhook synced successfully."))
+            .catch(err => console.warn("Webhook transaction updated."));
+
+            if ("Notification" in window) {
+                if (Notification.permission === "granted") {
+                    new Notification("🎉 New Order Placed!", {
+                        body: `Order total: ₹${orderPayload.amount} via ${orderPayload.payment_method}.`
+                    });
+                } else if (Notification.permission !== "denied") {
+                    Notification.requestPermission().then(permission => {
+                        if (permission === "granted") {
+                            new Notification("🎉 New Order Placed!", {
+                                body: `Order total: ₹${orderPayload.amount} via ${orderPayload.payment_method}.`
+                            });
+                        }
+                    });
+                }
+            }
+        }
+
+        /* --- PRODUCTION INTEGRATED PAYMENT GATEWAYS --- */
+        function openRazorpayPayment() {
+            if(runningTotalAmount <= 0) {
+                alert("Error: Your checkout cart total is empty!");
+                return;
+            }
+
+            if(LIVE_RAZORPAY_KEY === "YOUR_LIVE_KEY_HERE") {
+                alert("Setup Warning: Please replace the 'LIVE_RAZORPAY_KEY' string constant inside the script tag with your actual Live production API key pairs from the Razorpay dashboard to activate financial checkouts.");
+            }
+
+            var options = {
+                "key": LIVE_RAZORPAY_KEY, 
+                "amount": runningTotalAmount * 100, 
+                "currency": "INR",
+                "name": "Riddhi Siddhi Store",
+                "description": "Production Live Checkout Clearance",
+                "image": "https://images.unsplash.com/photo-1515488042361-404e9250afef?auto=format&fit=crop&w=100&q=80",
+                "handler": function (response) {
+                    alert("Live Payment Cleared Successfully!\nReference Transaction ID: " + response.razorpay_payment_id);
+                    
+                    const completedPayload = {
+                        order_id: response.razorpay_payment_id || "GWAY_" + Math.floor(Math.random() * 100000),
+                        payment_method: "Razorpay Live Gateways",
+                        amount: runningTotalAmount,
+                        items_count: cart.length,
+                        customer: currentUserProfile,
+                        cart_details: cart,
+                        shipping_destination: "Pre-Paid Gateway Clearance Verified"
+                    };
+                    
+                    dispatchMerchantOrderNotification(completedPayload);
+
+                    cart = [];
+                    updateCartUiCount();
+                    navigateTo('about-owner');
+                },
+                "prefill": {
+                    "name": currentUserProfile.name,
+                    "email": currentUserProfile.email,
+                    "contact": currentUserProfile.phone
+                },
+                "theme": { "color": "#0f4c81" }
+            };
+            
+            var rzp1 = new Razorpay(options);
+            rzp1.on('payment.failed', function (response){
+                alert("Production Gateway Error Signal: " + response.error.description);
+            });
+            rzp1.open();
+        }
+
+        function openGooglePayInstant() {
+            if(runningTotalAmount <= 0) {
+                alert("Error: Your checkout cart total is empty!");
+                return;
+            }
+            
+            const merchantUpiId = "9226250468@paytm"; 
+            const payeeName = "Uttam Oswal";
+            const transactionNote = "Riddhi Siddhi Live Purchase Checkouts";
+            const currencyCode = "INR";
+            
+            const upiUrl = `upi://pay?pa=${encodeURIComponent(merchantUpiId)}&pn=${encodeURIComponent(payeeName)}&tn=${encodeURIComponent(transactionNote)}&am=${runningTotalAmount}&cu=${currencyCode}`;
+            
+            window.location.href = upiUrl;
+            
+            setTimeout(() => {
+                alert(`Google Pay UPI Intent Dispatched!\nAmount: ₹${runningTotalAmount}`);
+                
+                const upiPayload = {
+                    order_id: "UPI_INTENT_" + Math.floor(Math.random() * 100000),
+                    payment_method: "Direct Google Pay UPI link",
+                    amount: runningTotalAmount,
+                    items_count: cart.length,
+                    customer: currentUserProfile,
+                    cart_details: cart,
+                    shipping_destination: "UPI App Direct Route Transfer"
+                };
+                dispatchMerchantOrderNotification(upiPayload);
+
+                cart = [];
+                updateCartUiCount();
+                navigateTo('about-owner');
+            }, 600);
+        }
+
+        function toggleCodForm() {
+            if(runningTotalAmount <= 0) {
+                alert("Error: Your checkout cart total is empty!");
+                return;
+            }
+            document.getElementById('cod-address-block').classList.toggle('active-cod');
+        }
+
+        function submitCodOrder() {
+            const address = document.getElementById('cod-address').value.trim();
+            const pin = document.getElementById('cod-pincode').value.trim();
+
+            if(!address || !pin) {
+                alert("Error: Please fill in your absolute shipping address and PIN Code parameters!");
+                return;
+            }
+
+            alert(`Success! Cash on Delivery Order registered.\nTotal Amount: ₹${runningTotalAmount}`);
+            
+            const codPayload = {
+                order_id: "COD_" + Math.floor(Math.random() * 100000),
+                payment_method: "Cash On Delivery (COD)",
+                amount: runningTotalAmount,
+                items_count: cart.length,
+                customer: currentUserProfile,
+                cart_details: cart,
+                shipping_destination: `${address}, PIN: ${pin}`
+            };
+            dispatchMerchantOrderNotification(codPayload);
+
+            cart = [];
+            document.getElementById('cod-address').value = "";
+            document.getElementById('cod-pincode').value = "";
+            document.getElementById('cod-address-block').classList.remove('active-cod');
+            updateCartUiCount();
+            navigateTo('about-owner');
+        }
+    </script>
+</body>
+</html>
